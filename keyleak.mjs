@@ -2,7 +2,8 @@
 // keyleak: find secret keys that shipped to the browser, or that sit in a Git repo and its history.
 // No dependencies. Reads only: it never calls an API with a key it finds.
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 export const RULES = [
   { id: 'supabase-secret', level: 'secret', re: /\bsb_secret_[A-Za-z0-9_-]{20,}/g, note: 'Supabase secret key. Skips Row Level Security. Rotate it.' },
@@ -121,4 +122,5 @@ async function main() {
   process.exit(print(r.findings) ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(`keyleak: ${e.message}`); process.exit(2); });
+// realpath: npx runs this file through a symlink.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main().catch((e) => { console.error(`keyleak: ${e.message}`); process.exit(2); });

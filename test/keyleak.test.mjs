@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scanText, scanSite, scanRepo, mask } from '../keyleak.mjs';
@@ -48,4 +48,12 @@ test('finds a key that was deleted in a later commit', () => {
   assert.equal(r.commits, 2);
   assert.deepEqual(r.findings.map((f) => f.id), ['stripe-live']);
   assert.match(r.findings[0].where[0], /^pay\.js/);
+});
+
+test('runs through a symlink, the way npx starts it', () => {
+  const link = join(mkdtempSync(join(tmpdir(), 'keyleak-')), 'keyleak');
+  symlinkSync(new URL('../keyleak.mjs', import.meta.url).pathname, link);
+  let out = '';
+  try { execFileSync(process.execPath, [link], { encoding: 'utf8' }); } catch (e) { out = e.stdout; }
+  assert.match(out, /^usage:/);
 });
