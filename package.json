@@ -1,0 +1,11 @@
+{
+  "name": "keyleak",
+  "version": "0.1.0",
+  "description": "Find secret keys that shipped to the browser, or that sit in a Git repo and its history. No dependencies.",
+  "type": "module",
+  "bin": { "keyleak": "./keyleak.mjs" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "author": "Aakash Verma (https://norsky.dev)"
+}
